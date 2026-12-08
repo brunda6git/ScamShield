@@ -1,12 +1,19 @@
 package com.scamshield.app.ui.screens
 
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import com.scamshield.app.data.OcrReader
 import com.scamshield.app.detector.ScanResult
 import com.scamshield.app.ui.RiskBadge
 import com.scamshield.app.ui.highlightedText
@@ -18,8 +25,35 @@ fun HomeScreen(
     onLearn: () -> Unit,
     onSettings: () -> Unit
 ) {
+    val context = LocalContext.current
     var text by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
+    var reading by remember { mutableStateOf(false) }
+
+    val picker = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            reading = true
+            OcrReader.read(
+                context,
+                uri,
+                onResult = { found ->
+                    reading = false
+                    if (found.isBlank()) {
+                        error = "No text found in that image"
+                    } else {
+                        text = found.trim()
+                        error = null
+                    }
+                },
+                onError = { message ->
+                    reading = false
+                    error = message
+                }
+            )
+        }
+    }
 
     Column(
         Modifier
@@ -28,7 +62,7 @@ fun HomeScreen(
             .verticalScroll(rememberScrollState())
     ) {
         Text("ScamShield", style = MaterialTheme.typography.headlineLarge)
-        Text("Paste a suspicious message. Nothing leaves your phone.")
+        Text("Paste or share a suspicious message. Nothing leaves your phone.")
         Spacer(Modifier.height(16.dp))
 
         OutlinedTextField(
@@ -44,18 +78,54 @@ fun HomeScreen(
                 .fillMaxWidth()
                 .height(180.dp)
         )
-        Spacer(Modifier.height(12.dp))
+        Spacer(Modifier.height(8.dp))
 
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(
+                onClick = {
+                    val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    val pasted = clipboard.primaryClip
+                        ?.takeIf { it.itemCount > 0 }
+                        ?.getItemAt(0)
+                        ?.coerceToText(context)
+                        ?.toString()
+                    if (pasted.isNullOrBlank()) {
+                        error = "Clipboard is empty"
+                    } else {
+                        text = pasted
+                        error = null
+                    }
+                },
+                modifier = Modifier.weight(1f)
+            ) { Text("Paste") }
+
+            OutlinedButton(
+                onClick = {
+                    picker.launch(
+                        PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    )
+                },
+                enabled = !reading,
+                modifier = Modifier.weight(1f)
+            ) { Text("Screenshot") }
+        }
+
+        if (reading) {
+            Spacer(Modifier.height(8.dp))
+            Text("Reading text from the image...")
+        }
+
+        Spacer(Modifier.height(12.dp))
         Button(
             onClick = {
-                if (text.isBlank()) {
-                    error = "Please paste or type a message first"
-                } else if (text.length < 5) {
-                    error = "Message is too short to check"
-                } else {
-                    onScan(text)
+                when {
+                    text.isBlank() -> error = "Please paste or type a message first"
+                    text.length < 5 -> error = "Message is too short to check"
+                    text.length > 2000 -> error = "Message is too long (maximum 2000 characters)"
+                    else -> onScan(text)
                 }
             },
+            enabled = !reading,
             modifier = Modifier.fillMaxWidth()
         ) { Text("Scan") }
 

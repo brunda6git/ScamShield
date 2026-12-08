@@ -1,6 +1,7 @@
 package com.scamshield.app.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -19,9 +20,22 @@ import com.scamshield.app.ui.screens.ScanDetailScreen
 import com.scamshield.app.ui.screens.SettingsScreen
 
 @Composable
-fun AppNav(modifier: Modifier = Modifier) {
+fun AppNav(
+    modifier: Modifier = Modifier,
+    sharedText: String? = null,
+    onSharedHandled: () -> Unit = {}
+) {
     val navController = rememberNavController()
     val vm: ScanViewModel = viewModel()
+
+    // When another app shares text to ScamShield, scan it straight away
+    LaunchedEffect(sharedText) {
+        if (!sharedText.isNullOrBlank()) {
+            vm.scan(sharedText)
+            navController.navigate(Routes.RESULT)
+            onSharedHandled()
+        }
+    }
 
     NavHost(
         navController = navController,
