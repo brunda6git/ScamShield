@@ -6,13 +6,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.scamshield.app.detector.RiskLevel
 import com.scamshield.app.detector.ScanResult
+import com.scamshield.app.ui.RiskBadge
+import com.scamshield.app.ui.highlightedText
 
 @Composable
 fun HomeScreen(
@@ -76,29 +73,6 @@ fun ResultScreen(text: String, result: ScanResult?, onBack: () -> Unit) {
         return
     }
 
-    val badgeColor = when (result.level) {
-        RiskLevel.HIGH -> Color(0xFFD32F2F)
-        RiskLevel.MEDIUM -> Color(0xFFF57C00)
-        RiskLevel.LOW -> Color(0xFF388E3C)
-    }
-
-    val highlighted = buildAnnotatedString {
-        append(text)
-        result.highlights.forEach {
-            if (it.start >= 0 && it.end <= text.length && it.start < it.end) {
-                addStyle(
-                    SpanStyle(
-                        background = Color(0xFFFFEB3B),
-                        color = Color.Black,
-                        fontWeight = FontWeight.Bold
-                    ),
-                    it.start,
-                    it.end
-                )
-            }
-        }
-    }
-
     Column(
         Modifier
             .fillMaxSize()
@@ -107,19 +81,11 @@ fun ResultScreen(text: String, result: ScanResult?, onBack: () -> Unit) {
     ) {
         Text("Result", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
-
-        Surface(color = badgeColor, shape = MaterialTheme.shapes.medium) {
-            Text(
-                "${result.level} RISK  (${result.score}/100)",
-                color = Color.White,
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-            )
-        }
+        RiskBadge(result.level, result.score)
 
         Spacer(Modifier.height(16.dp))
         Text("Your message", style = MaterialTheme.typography.titleMedium)
-        Text(highlighted)
+        Text(highlightedText(text, result.highlights))
 
         Spacer(Modifier.height(16.dp))
         Text("Why it looks suspicious", style = MaterialTheme.typography.titleMedium)

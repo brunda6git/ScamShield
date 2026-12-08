@@ -1,14 +1,22 @@
 package com.scamshield.app.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
+import com.scamshield.app.ui.screens.HistoryScreen
 import com.scamshield.app.ui.screens.HomeScreen
-import com.scamshield.app.ui.screens.PlaceholderScreen
+import com.scamshield.app.ui.screens.LearnScreen
 import com.scamshield.app.ui.screens.ResultScreen
+import com.scamshield.app.ui.screens.ScanDetailScreen
+import com.scamshield.app.ui.screens.SettingsScreen
 
 @Composable
 fun AppNav(modifier: Modifier = Modifier) {
@@ -35,13 +43,42 @@ fun AppNav(modifier: Modifier = Modifier) {
             ResultScreen(vm.lastText, vm.lastResult) { navController.popBackStack() }
         }
         composable(Routes.HISTORY) {
-            PlaceholderScreen("History") { navController.popBackStack() }
+            val scans by vm.history.collectAsState()
+            HistoryScreen(
+                scans = scans,
+                onOpen = { navController.navigate(Routes.detail(it)) },
+                onClearAll = { vm.clearAll() },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            Routes.DETAIL,
+            arguments = listOf(navArgument("id") { type = NavType.LongType })
+        ) { entry ->
+            val id = entry.arguments?.getLong("id") ?: 0L
+            val scan by remember(id) { vm.scanById(id) }.collectAsState(initial = null)
+            ScanDetailScreen(
+                scan = scan,
+                onSaveNote = { vm.updateNote(id, it) },
+                onDelete = {
+                    vm.delete(id)
+                    navController.popBackStack()
+                },
+                onBack = { navController.popBackStack() }
+            )
         }
         composable(Routes.LEARN) {
-            PlaceholderScreen("Learn about scams") { navController.popBackStack() }
+            LearnScreen { navController.popBackStack() }
         }
         composable(Routes.SETTINGS) {
-            PlaceholderScreen("Settings") { navController.popBackStack() }
+            SettingsScreen(
+                engine = vm.engine,
+                alertsEnabled = vm.alertsEnabled,
+                onEngineChange = { vm.setEngine(it) },
+                onAlertsChange = { vm.setAlerts(it) },
+                onClearHistory = { vm.clearAll() },
+                onBack = { navController.popBackStack() }
+            )
         }
     }
 }
