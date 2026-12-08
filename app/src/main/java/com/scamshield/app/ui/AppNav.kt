@@ -15,6 +15,7 @@ import androidx.navigation.navArgument
 import com.scamshield.app.ui.screens.HistoryScreen
 import com.scamshield.app.ui.screens.HomeScreen
 import com.scamshield.app.ui.screens.LearnScreen
+import com.scamshield.app.ui.screens.OnboardingScreen
 import com.scamshield.app.ui.screens.ResultScreen
 import com.scamshield.app.ui.screens.ScanDetailScreen
 import com.scamshield.app.ui.screens.SettingsScreen
@@ -28,6 +29,11 @@ fun AppNav(
     val navController = rememberNavController()
     val vm: ScanViewModel = viewModel()
 
+    // Decided once when the app opens, so it does not change mid-session
+    val startDestination = remember {
+        if (vm.onboardingDone) Routes.HOME else Routes.ONBOARDING
+    }
+
     // When another app shares text to ScamShield, scan it straight away
     LaunchedEffect(sharedText) {
         if (!sharedText.isNullOrBlank()) {
@@ -39,9 +45,19 @@ fun AppNav(
 
     NavHost(
         navController = navController,
-        startDestination = Routes.HOME,
+        startDestination = startDestination,
         modifier = modifier
     ) {
+        composable(Routes.ONBOARDING) {
+            OnboardingScreen(
+                onFinish = {
+                    vm.finishOnboarding()
+                    navController.navigate(Routes.HOME) {
+                        popUpTo(Routes.ONBOARDING) { inclusive = true }
+                    }
+                }
+            )
+        }
         composable(Routes.HOME) {
             HomeScreen(
                 onScan = {

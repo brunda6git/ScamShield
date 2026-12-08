@@ -11,8 +11,10 @@ import com.scamshield.app.data.ScanEntity
 import com.scamshield.app.data.SettingsStore
 import com.scamshield.app.data.toEntity
 import com.scamshield.app.detector.EngineType
+import com.scamshield.app.detector.RiskLevel
 import com.scamshield.app.detector.ScanResult
 import com.scamshield.app.detector.detectorFor
+import com.scamshield.app.notifications.Notifier
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.stateIn
@@ -29,6 +31,9 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     var alertsEnabled by mutableStateOf(settings.alertsEnabled)
         private set
 
+    var onboardingDone by mutableStateOf(settings.onboardingDone)
+        private set
+
     var lastText by mutableStateOf("")
         private set
 
@@ -43,6 +48,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         lastText = text
         lastResult = result
         viewModelScope.launch { dao.insert(result.toEntity(text)) }
+
+        if (alertsEnabled && result.level == RiskLevel.HIGH) {
+            Notifier.showHighRisk(getApplication(), result.score)
+        }
     }
 
     fun scanById(id: Long): Flow<ScanEntity?> = dao.getById(id)
@@ -67,5 +76,10 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
     fun setAlerts(value: Boolean) {
         alertsEnabled = value
         settings.alertsEnabled = value
+    }
+
+    fun finishOnboarding() {
+        onboardingDone = true
+        settings.onboardingDone = true
     }
 }

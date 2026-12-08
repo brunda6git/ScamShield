@@ -22,4 +22,10 @@ class SettingsStore(context: Context) {
         set(value) {
             prefs.edit().putBoolean("alerts", value).apply()
         }
+
+    var onboardingDone: Boolean
+        get() = prefs.getBoolean("onboarding_done", false)
+        set(value) {
+            prefs.edit().putBoolean("onboarding_done", value).apply()
+        }
 }
