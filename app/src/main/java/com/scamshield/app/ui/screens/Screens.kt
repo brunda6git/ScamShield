@@ -17,6 +17,7 @@ import com.scamshield.app.data.OcrReader
 import com.scamshield.app.detector.ScanResult
 import com.scamshield.app.ui.RiskBadge
 import com.scamshield.app.ui.highlightedText
+import androidx.compose.runtime.saveable.rememberSaveable
 
 @Composable
 fun HomeScreen(
@@ -26,8 +27,8 @@ fun HomeScreen(
     onSettings: () -> Unit
 ) {
     val context = LocalContext.current
-    var text by remember { mutableStateOf("") }
-    var error by remember { mutableStateOf<String?>(null) }
+    var text by rememberSaveable { mutableStateOf("") }
+    var error by rememberSaveable { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
 
     val picker = rememberLauncherForActivityResult(
