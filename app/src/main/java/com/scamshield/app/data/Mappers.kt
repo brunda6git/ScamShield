@@ -2,6 +2,7 @@ package com.scamshield.app.data
 
 import com.scamshield.app.detector.Highlight
 import com.scamshield.app.detector.RiskLevel
+import com.scamshield.app.detector.ScamType
 import com.scamshield.app.detector.ScanResult
 import org.json.JSONArray
 import org.json.JSONObject
@@ -23,7 +24,8 @@ fun ScanResult.toEntity(text: String): ScanEntity {
         level = level.name,
         engine = engine,
         highlightsJson = array.toString(),
-        reasonsText = reasons.joinToString("\n")
+        reasonsText = reasons.joinToString("\n"),
+        scamType = scamType.name
     )
 }
 
@@ -33,11 +35,17 @@ fun ScanEntity.toResult(): ScanResult {
         val o = array.getJSONObject(i)
         Highlight(o.getInt("start"), o.getInt("end"), o.getString("reason"), o.getString("category"))
     }
+    val type = try {
+        ScamType.valueOf(scamType)
+    } catch (e: IllegalArgumentException) {
+        ScamType.NONE
+    }
     return ScanResult(
         score = score,
         level = RiskLevel.valueOf(level),
         highlights = list,
         reasons = if (reasonsText.isBlank()) emptyList() else reasonsText.split("\n"),
-        engine = engine
+        engine = engine,
+        scamType = type
     )
 }

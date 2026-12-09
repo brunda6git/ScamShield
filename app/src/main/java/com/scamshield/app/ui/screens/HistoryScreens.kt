@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.scamshield.app.data.ScanEntity
 import com.scamshield.app.data.toResult
 import com.scamshield.app.ui.RiskBadge
+import com.scamshield.app.ui.ScamTypeCard
 import com.scamshield.app.ui.highlightedText
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -125,6 +126,8 @@ fun ScanDetailScreen(
         Text("Scan details", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
         RiskBadge(result.level, result.score)
+        Spacer(Modifier.height(12.dp))
+        ScamTypeCard(result.scamType)
 
         Spacer(Modifier.height(16.dp))
         Text("Message", style = MaterialTheme.typography.titleMedium)

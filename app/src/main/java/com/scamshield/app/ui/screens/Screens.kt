@@ -18,6 +18,7 @@ import com.scamshield.app.detector.ScanResult
 import com.scamshield.app.ui.RiskBadge
 import com.scamshield.app.ui.highlightedText
 import androidx.compose.runtime.saveable.rememberSaveable
+import com.scamshield.app.ui.ScamTypeCard
 
 @Composable
 fun HomeScreen(
@@ -153,6 +154,8 @@ fun ResultScreen(text: String, result: ScanResult?, onBack: () -> Unit) {
         Text("Result", style = MaterialTheme.typography.headlineMedium)
         Spacer(Modifier.height(12.dp))
         RiskBadge(result.level, result.score)
+        Spacer(Modifier.height(12.dp))
+        ScamTypeCard(result.scamType)
 
         Spacer(Modifier.height(16.dp))
         Text("Your message", style = MaterialTheme.typography.titleMedium)

@@ -13,5 +13,6 @@ data class ScanEntity(
     val highlightsJson: String,
     val reasonsText: String,
     val note: String = "",
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val scamType: String = "NONE"
 )

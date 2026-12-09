@@ -1,6 +1,11 @@
 package com.scamshield.app.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -14,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.scamshield.app.detector.Highlight
 import com.scamshield.app.detector.RiskLevel
+import com.scamshield.app.detector.ScamType
 
 @Composable
 fun RiskBadge(level: RiskLevel, score: Int) {
@@ -29,6 +35,18 @@ fun RiskBadge(level: RiskLevel, score: Int) {
             style = MaterialTheme.typography.titleLarge,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
         )
+    }
+}
+
+@Composable
+fun ScamTypeCard(type: ScamType) {
+    if (type == ScamType.NONE) return
+    Card(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(12.dp)) {
+            Text(type.label, style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(4.dp))
+            Text(type.advice)
+        }
     }
 }
 

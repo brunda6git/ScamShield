@@ -1,9 +1,9 @@
 package com.scamshield.app.detector
 
 // Picks the detector for the engine chosen in Settings.
-// TODO (Varsha): replace FakeDetector() with the real RulesDetector, MlDetector and HybridDetector.
+// TODO: replace the ML and HYBRID lines once the ML model is trained and exported.
 fun detectorFor(engine: EngineType): ScamDetector = when (engine) {
-    EngineType.RULES -> FakeDetector()
-    EngineType.ML -> FakeDetector()
-    EngineType.HYBRID -> FakeDetector()
+    EngineType.RULES -> RulesDetector()
+    EngineType.ML -> RulesDetector()
+    EngineType.HYBRID -> RulesDetector()
 }

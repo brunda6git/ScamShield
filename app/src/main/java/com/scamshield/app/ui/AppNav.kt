@@ -104,7 +104,7 @@ fun AppNav(
             SettingsScreen(
                 engine = vm.engine,
                 alertsEnabled = vm.alertsEnabled,
-                onEngineChange = { vm.setEngine(it) },
+                onEngineChange = { vm.changeEngine(it) },
                 onAlertsChange = { vm.setAlerts(it) },
                 onClearHistory = { vm.clearAll() },
                 onBack = { navController.popBackStack() }

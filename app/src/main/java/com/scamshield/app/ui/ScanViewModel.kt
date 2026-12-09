@@ -68,7 +68,7 @@ class ScanViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { dao.deleteAll() }
     }
 
-    fun setEngine(value: EngineType) {
+    fun changeEngine(value: EngineType) {
         engine = value
         settings.engine = value
     }
